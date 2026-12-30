@@ -5,7 +5,15 @@ import pandas as pd
 import sklearn
 import streamlit as st
 
-MODEL_PATH = Path(__file__).parent / "models" / "model.pkl"
+BASE_DIR = Path(__file__).parent
+MODEL_CANDIDATES = (
+    BASE_DIR / "models" / "model.pkl",
+    BASE_DIR / "insurance_claim.pkl",
+)
+MODEL_PATH = next(
+    (path for path in MODEL_CANDIDATES if path.exists()),
+    BASE_DIR / "models" / "model.pkl",
+)
 EXPECTED_FEATURES = ["Age", "Injury", "Claim_Amount"]
 EXPECTED_CLASSES = ["No", "Yes"]
 
@@ -20,8 +28,8 @@ st.set_page_config(
 def load_model(path: Path):
     if not path.exists():
         raise FileNotFoundError(
-            f"Model artifact not found at '{path}'. "
-            "Ensure 'models/model.pkl' is committed to the repository."
+            "Model artifact not found. Ensure 'models/model.pkl' or "
+            "'insurance_claim.pkl' is committed to the repository."
         )
     model = joblib.load(path)
     if not hasattr(model, "predict"):
